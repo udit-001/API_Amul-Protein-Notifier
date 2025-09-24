@@ -142,7 +142,7 @@ async def notification_preference(update: Update, context: ContextTypes.DEFAULT_
     if not user:
         await update.message.reply_text(
             "*⚠️ You need to register first*. Use /setpincode to begin.",
-            parse_mode="Markdown",
+            parse_mode=ParseMode.MARKDOWN,
         )
         return
 
@@ -196,7 +196,7 @@ async def notification_preference(update: Update, context: ContextTypes.DEFAULT_
     )
 
     await update.message.reply_text(
-        message_text, reply_markup=reply_markup, parse_mode="Markdown"
+        message_text, reply_markup=reply_markup, parse_mode=ParseMode.MARKDOWN
     )
 
 
@@ -441,7 +441,7 @@ async def support(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     if not user:
         await update.message.reply_text(
             "*⚠️ You need to register first*. Use /setpincode to begin.",
-            parse_mode="Markdown",
+            parse_mode=ParseMode.MARKDOWN,
         )
         return
 
@@ -640,7 +640,7 @@ async def support_message_received(
         await context.bot.send_message(
             chat_id=config.ADMIN_CHAT_ID,
             text=base_text,
-            parse_mode="MarkdownV2",
+            parse_mode=ParseMode.MARKDOWN_V2,
             reply_markup=InlineKeyboardMarkup(
                 [[InlineKeyboardButton("Reply", callback_data=f"reply_{request_id}")]]
             ),
@@ -725,7 +725,7 @@ async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await context.bot.send_message(
             chat_id=target_chat_id,
             text=f"📩 *Response from Admin*:\n\n{escaped_message}",
-            parse_mode="MarkdownV2",
+            parse_mode=ParseMode.MARKDOWN_V2,
         )
 
         await update.message.reply_text(f"✅ Reply sent to user {target_chat_id}.")
@@ -854,7 +854,7 @@ async def admin_reply_received(
         await context.bot.send_message(
             chat_id=user_chat_id,
             text=f"📩 *Response from Admin*:\n\n{escaped_message}",
-            parse_mode="MarkdownV2",
+            parse_mode=ParseMode.MARKDOWN_V2,
         )
 
         await update.message.reply_text(
@@ -1015,7 +1015,7 @@ async def set_products(update: Update, context: ContextTypes.DEFAULT_TYPE) -> in
     if not user or not user.get("active", False):
         await update.message.reply_text(
             "*⚠️ Action Required:* You need to register or reactivate your account.\n\nTo get started, use the /start command or enter your PIN with /setpincode .",
-            parse_mode="Markdown",
+            parse_mode=ParseMode.MARKDOWN,
         )
         return
 
@@ -1592,7 +1592,7 @@ async def my_settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not user:
         await update.message.reply_text(
             "*⚠️ You need to register first*. Use /setpincode to begin.",
-            parse_mode="Markdown",
+            parse_mode=ParseMode.MARKDOWN,
         )
         return
 
@@ -1648,7 +1648,7 @@ async def my_settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
     await update.message.reply_text(
-        message, parse_mode="Markdown", disable_web_page_preview=True
+        message, parse_mode=ParseMode.MARKDOWN, disable_web_page_preview=True
     )
 
 
@@ -1673,7 +1673,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 message_text = "❌ Notifications have been disabled. Use /start or click Re-activate button to enable again."
                 escaped_text = escape_markdown(message_text)
                 await update.message.reply_text(
-                    escaped_text, reply_markup=reply_markup, parse_mode="MarkdownV2"
+                    escaped_text, reply_markup=reply_markup, parse_mode=ParseMode.MARKDOWN_V2
                 )
             else:
                 logger.error(f"Failed to update user {chat_id} in database")
@@ -1702,7 +1702,7 @@ async def reactivate_callback(update: Update, context: ContextTypes.DEFAULT_TYPE
         if await db.update_user(chat_id, user):
             message_text = "✅ Notifications have been re-enabled! 🔔"
             escaped_text = escape_markdown(message_text)
-            await query.edit_message_text(escaped_text, parse_mode="MarkdownV2")
+            await query.edit_message_text(escaped_text, parse_mode=ParseMode.MARKDOWN_V2)
         else:
             logger.error(f"Failed to update user {chat_id} in database")
             await query.edit_message_text(
@@ -1751,7 +1751,7 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     f"- {get_product_info(product, 'display_name') or product}\n"
                 )
 
-        await update.message.reply_text(status_text, parse_mode="Markdown")
+        await update.message.reply_text(status_text, parse_mode=ParseMode.MARKDOWN)
     else:
         await update.message.reply_text(
             "ℹ️ You are not registered. Use /setpincode to begin."
@@ -2137,7 +2137,7 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE):
     escaped_full_text = escape_markdown(base_text)
 
     await update.message.reply_text(
-        escaped_full_text, parse_mode="MarkdownV2", reply_markup=reply_markup
+        escaped_full_text, parse_mode=ParseMode.MARKDOWN_V2, reply_markup=reply_markup
     )
 
 
@@ -2248,7 +2248,7 @@ async def send_broadcast_job(context: ContextTypes.DEFAULT_TYPE):
         await context.bot.send_message(
             chat_id=chat_id,
             text=f"📢 *Broadcast Message*:\n\n{message}",
-            parse_mode="MarkdownV2",
+            parse_mode=ParseMode.MARKDOWN_V2,
         )
         logger.info("Broadcast sent to chat_id %s", chat_id)
     except Exception as e:
@@ -2273,7 +2273,7 @@ async def send_broadcast_completion(context: ContextTypes.DEFAULT_TYPE):
 
     try:
         await context.bot.send_message(
-            chat_id=admin_chat_id, text=escaped_message, parse_mode="MarkdownV2"
+            chat_id=admin_chat_id, text=escaped_message, parse_mode=ParseMode.MARKDOWN_V2
         )
         logger.info("Broadcast completion message sent to admin %s", admin_chat_id)
     except Exception as e:
@@ -2299,7 +2299,7 @@ async def bot_stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not all_users:
         await update.message.reply_text(
-            "📊 *No users* found in the database.", parse_mode="Markdown"
+            "📊 *No users* found in the database.", parse_mode=ParseMode.MARKDOWN
         )
         return
 
@@ -2415,7 +2415,7 @@ async def bot_stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for pincode, count in pincode_counter.most_common(5):
         stats_message += f"- 📍 {pincode}: {count} users\n"
 
-    await update.message.reply_text(stats_message, parse_mode="Markdown")
+    await update.message.reply_text(stats_message, parse_mode=ParseMode.MARKDOWN)
 
 
 async def run_polling(app: Application):
